@@ -1,6 +1,13 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/logo/dark.svg">
+  <img src=".github/logo/light.svg" alt="oleander" width="160">
+</picture>
+
 # sync-oleander-notebooks
 
 GitHub Action that keeps [oleander](https://oleander.dev) notebooks in sync with the `*.notebook.yaml` files in your repository. On pull requests it plans each changed notebook and writes the diff to the job summary. On other events it saves the changes and publishes them.
+
+See [Deploy notebooks from GitHub Actions](https://docs.oleander.dev/cli/ci#deploy-notebooks-from-github-actions) in the oleander docs, and [`oleander notebooks sync`](https://docs.oleander.dev/cli/notebooks#sync-a-folder-from-ci) for what each run does.
 
 ## Usage
 
