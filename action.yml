@@ -33,35 +33,33 @@ inputs:
     required: false
     default: ""
   cli-version:
-    description: Exact oleander-cli version to install. Defaults to the latest.
+    description: Exact oleander CLI version to install, like 1.0.2. Defaults to the latest.
     required: false
     default: ""
 
 runs:
   using: composite
   steps:
-    - name: Setup oleander-cli
-      uses: OleanderHQ/setup-oleander-cli@v1
+    - name: Set up oleander CLI
+      uses: OleanderHQ/setup-cli@62f2d1f6d360ff5df1756d57dbe55a3923395928
       with:
         version: ${{ inputs.cli-version }}
 
-    - name: Configure oleander
+    - name: Check API key
       shell: bash
       env:
         OLEANDER_API_KEY: ${{ inputs.api-key }}
-        OLEANDER_CONFIG_DIR: ${{ runner.temp }}/oleander-notebooks
       run: |
         set -euo pipefail
         if [[ -z "${OLEANDER_API_KEY}" ]]; then
           echo "::error::api-key is empty. Pass it from a secret, like secrets.OLEANDER_API_KEY. Pull requests from forks get no secrets."
           exit 1
         fi
-        oleander configure --profile github-actions < /dev/null
 
     - name: Sync notebooks
       shell: bash
       env:
-        OLEANDER_CONFIG_DIR: ${{ runner.temp }}/oleander-notebooks
+        OLEANDER_API_KEY: ${{ inputs.api-key }}
         INPUT_PATH: ${{ inputs.path }}
         INPUT_MODE: ${{ inputs.mode }}
         INPUT_APPROVE: ${{ inputs.approve }}
@@ -71,11 +69,6 @@ runs:
         EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
       run: |
         set -euo pipefail
-
-        if ! oleander notebooks sync --help > /dev/null 2>&1; then
-          echo "::error::oleander $(oleander --version) has no notebooks sync command. Use oleander-cli 0.27.0 or later."
-          exit 1
-        fi
 
         mode="${INPUT_MODE}"
         case "${mode}" in
@@ -111,13 +104,7 @@ runs:
         # with delete: true. A push that creates a branch has no base.
         base="${INPUT_BASE_REF:-${EVENT_BASE_SHA:-}}"
         [[ "${base}" =~ ^0+$ ]] && base=""
-        if ! oleander notebooks sync --help 2>/dev/null | grep -q -- --removed-since; then
-          if [[ "${INPUT_DELETE}" == true ]]; then
-            echo "::error::delete needs oleander-cli 0.28.0 or later; this is $(oleander --version)."
-            exit 1
-          fi
-          base=""
-        elif [[ -n "${base}" ]]; then
+        if [[ -n "${base}" ]]; then
           if ! git rev-parse --verify --quiet "${base}^{commit}" > /dev/null; then
             git fetch --quiet --no-tags --depth=1 origin "${base}" 2>/dev/null || true
           fi
