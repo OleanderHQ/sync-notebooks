@@ -41,7 +41,7 @@ runs:
   using: composite
   steps:
     - name: Set up oleander CLI
-      uses: OleanderHQ/setup-cli@v1
+      uses: OleanderHQ/setup-cli@v1.1.1
       with:
         version: ${{ inputs.cli-version }}
 
