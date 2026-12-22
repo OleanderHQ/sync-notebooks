@@ -6,14 +6,14 @@ branding:
 
 inputs:
   api-key:
-    description: oleander API key. Notebooks are saved and published as this key's user.
+    description: API key to sync with. Notebooks are saved and published as its owner.
     required: true
   path:
     description: Files or directories to search for *.notebook.yaml, one per line.
     required: false
     default: "."
   mode:
-    description: "plan (save nothing), sync, or auto: plan on pull_request events, sync otherwise."
+    description: "plan, sync, or auto. plan saves nothing. auto plans on pull requests and syncs otherwise."
     required: false
     default: auto
   approve:
@@ -21,19 +21,19 @@ inputs:
     required: false
     default: "true"
   publish:
-    description: When syncing, publish the draft a save leaves on a live notebook.
+    description: When syncing, publish saved changes to live notebooks.
     required: false
     default: "true"
   delete:
-    description: Delete the notebooks of *.notebook.yaml files removed by the change, with their run history and result tables. Plans list them as would-delete.
+    description: Delete notebooks whose *.notebook.yaml files were removed, with their run history and result tables. Plans list them as would delete.
     required: false
     default: "false"
   base-ref:
-    description: Git ref to find removed files against. Defaults to the pull request's base, or the commit before the push.
+    description: Git ref to compare against for removed files. Defaults to the pull request's base, or the commit before the push.
     required: false
     default: ""
   cli-version:
-    description: Exact oleander CLI version to install, like 1.0.2. Defaults to the latest.
+    description: CLI version to install, like 1.0.2. Defaults to the latest release.
     required: false
     default: ""
 
@@ -100,8 +100,6 @@ runs:
 
         args=(notebooks sync "${paths[@]}" --summary "${GITHUB_STEP_SUMMARY}")
 
-        # Notebook files removed since the base are reported, and deleted
-        # with delete: true. A push that creates a branch has no base.
         base="${INPUT_BASE_REF:-${EVENT_BASE_SHA:-}}"
         [[ "${base}" =~ ^0+$ ]] && base=""
         if [[ -n "${base}" ]]; then
